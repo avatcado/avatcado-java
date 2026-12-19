@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.sun.net.httpserver.HttpServer;
 import java.net.*;
+import java.net.http.HttpHeaders;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
@@ -13,6 +16,58 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ResponseLimitTest {
+    // The JDK can report an I/O failure to the exchange before calling the
+    // subscriber. Exercise that ordering without depending on socket timing.
+    private static final class InterruptedClient extends java.net.http.HttpClient {
+        private final int status;
+        InterruptedClient(int status) { this.status = status; }
+        public Redirect followRedirects() { return Redirect.NEVER; }
+        public Optional<CookieHandler> cookieHandler() { return Optional.empty(); }
+        public Optional<java.time.Duration> connectTimeout() { return Optional.empty(); }
+        public Optional<ProxySelector> proxy() { return Optional.empty(); }
+        public javax.net.ssl.SSLContext sslContext() { throw new UnsupportedOperationException(); }
+        public javax.net.ssl.SSLParameters sslParameters() { throw new UnsupportedOperationException(); }
+        public Optional<Authenticator> authenticator() { return Optional.empty(); }
+        public Version version() { return Version.HTTP_1_1; }
+        public Optional<Executor> executor() { return Optional.empty(); }
+        public <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) {
+            throw new UnsupportedOperationException();
+        }
+        public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
+                HttpResponse.BodyHandler<T> handler, HttpResponse.PushPromiseHandler<T> push) {
+            throw new UnsupportedOperationException();
+        }
+        public <T> CompletableFuture<HttpResponse<T>> sendAsync(HttpRequest request,
+                HttpResponse.BodyHandler<T> handler) {
+            if (status > 0) handler.apply(new HttpResponse.ResponseInfo() {
+                public int statusCode() { return status; }
+                public Version version() { return Version.HTTP_1_1; }
+                public HttpHeaders headers() {
+                    return HttpHeaders.of(Map.of("Retry-After", List.of("90")), (name, value) -> true);
+                }
+            });
+            return CompletableFuture.failedFuture(new java.io.IOException("interrupted"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 401, 429, 503, 504})
+    void exchangeFailureBeforeSubscriberNotificationKeepsReceivedHeaders(int status) {
+        var client = Transport.httpClient(new InterruptedClient(status));
+        var request = new WireRequest("GET", URI.create("https://example.invalid/"), Map.of(), new byte[0],
+            java.time.Duration.ofSeconds(1));
+        var error = assertThrows(CompletionException.class, () -> client.send(request).join()).getCause();
+        if (status == 0) {
+            assertInstanceOf(java.io.IOException.class, error);
+            return;
+        }
+        var failure = assertInstanceOf(CoreException.class, error);
+        assertEquals(status, failure.status());
+        assertEquals("invalid_response", failure.code());
+        assertEquals(java.time.Duration.ofSeconds(90), failure.rateLimit().retryAfter());
+        assertEquals(status >= 500, failure.retryable());
+    }
+
     private static final int LIMIT = 2 * 1024 * 1024;
 
     private static byte[] envelope(int length) {

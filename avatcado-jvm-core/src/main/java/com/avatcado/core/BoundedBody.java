@@ -11,7 +11,7 @@ final class BoundedBody implements HttpResponse.BodySubscriber<byte[]> {
     private final HttpResponse.BodySubscriber<byte[]> bytes = HttpResponse.BodySubscribers.ofByteArray();
     private final HttpResponse.ResponseInfo info;
     private Flow.Subscription subscription;
-    private int remaining = WireJson.MAX_PAYLOAD_BYTES;
+    private volatile int remaining = WireJson.MAX_PAYLOAD_BYTES;
 
     BoundedBody(HttpResponse.ResponseInfo info) { this.info = info; }
 
@@ -44,6 +44,14 @@ final class BoundedBody implements HttpResponse.BodySubscriber<byte[]> {
         var result = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
         headers.map().forEach((key, values) -> result.put(key, String.join(",", values)));
         return result;
+    }
+
+    // The JDK may complete the overall exchange exceptionally before it
+    // propagates the read error to the subscriber. Preserve received status
+    // and throttling headers on either path. Never retry an oversized body.
+    CoreException interrupted() {
+        if (remaining < 0) return invalidResponse(false);
+        return info.statusCode() >= 300 ? invalidResponse(true) : null;
     }
 
     private CoreException invalidResponse(boolean interrupted) {

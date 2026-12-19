@@ -5,6 +5,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 spec = spec_from_file_location("verification", Path(__file__).with_name("verify-consumers.py"))
 verification = module_from_spec(spec)
@@ -12,6 +13,28 @@ spec.loader.exec_module(verification)
 
 
 class GateTest(unittest.TestCase):
+    def test_module_metadata_points_to_the_repository_root(self):
+        project = ET.parse(verification.ROOT / "pom.xml").getroot()
+        url = "https://github.com/avatcado/avatcado-java"
+        self.assertEqual(project.findtext("{*}url"), url)
+        self.assertEqual(project.get("child.project.url.inherit.append.path"), "false")
+        scm = project.find("{*}scm")
+        for field, expected in {
+            "url": url,
+            "connection": f"scm:git:{url}.git",
+            "developerConnection": "scm:git:ssh://git@github.com/avatcado/avatcado-java.git",
+        }.items():
+            with self.subTest(field=field):
+                self.assertEqual(scm.findtext("{*}" + field), expected)
+                self.assertEqual(scm.get(f"child.scm.{field}.inherit.append.path"), "false")
+        for module in verification.MODULES[1:]:
+            with self.subTest(module=module):
+                child = ET.parse(verification.ROOT / module / "pom.xml").getroot()
+                for field in ("groupId", "artifactId", "version"):
+                    self.assertEqual(child.findtext("{*}parent/{*}" + field), project.findtext("{*}" + field))
+                self.assertIsNone(child.find("{*}url"))
+                self.assertIsNone(child.find("{*}scm"))
+
     def test_quickstart_matches_compiled_example(self):
         readme = (verification.ROOT / "README.md").read_text()
         quickstart = (verification.ROOT / "examples/java/src/main/java/example/Quickstart.java").read_text()

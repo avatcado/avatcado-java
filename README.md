@@ -19,7 +19,7 @@ java -cp "target/classes:$(cat target/classpath)" example.Checkout
 
 The [checkout example](examples/java/src/main/java/example/Checkout.java) runs four synthetic German VAT checks. The first two print `SIMULATED_REGISTERED` and `SIMULATED_UNREGISTERED`. Neither can establish a customer's registration. Run `example.Checkout malformed` to see when to ask for a correction or `example.Checkout outage` to see when to defer a decision.
 
-Add one package to a Maven project.
+Once the package is published, configure [Avatcado Maven](#repository-setup) and add one dependency to your POM.
 
 ```xml
 <dependency>
@@ -50,6 +50,35 @@ public final class Quickstart {
 ```
 
 In a server application, build a single client with `AvatcadoClient.builder().apiKey(System.getenv("AVATCADO_API_KEY")).build()`. Keep the key on your server and inject the client through constructors. Test keys return synthetic answers. Queued jobs require a paid live account with an enabled HTTPS receiver. Never use live credentials in automated tests.
+
+## Repository setup
+
+For a published release, add this block directly under `<project>` in your application's `pom.xml`. Keep your usual repositories for third-party dependencies. Avatcado Maven is public and needs no credentials. Keep your API key out of build configuration.
+
+```xml
+<repositories>
+  <repository>
+    <id>avatcado</id>
+    <url>https://www.avatcado.com/maven</url>
+    <releases><checksumPolicy>fail</checksumPolicy></releases>
+    <snapshots><enabled>false</enabled></snapshots>
+  </repository>
+</repositories>
+```
+
+The Java and Spring examples opt in to this repository with `mvn -Pavatcado-releases compile`. Leave the profile off when testing the local candidate.
+
+For Gradle Kotlin DSL, restrict this repository to the Avatcado group. Gradle can then resolve the JVM core transitively from the same source.
+
+```kotlin
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri("https://www.avatcado.com/maven") } }
+        filter { includeGroup("com.avatcado") }
+    }
+    mavenCentral()
+}
+```
 
 ## Decide what to do with an answer
 

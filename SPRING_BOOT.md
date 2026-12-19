@@ -2,6 +2,8 @@
 
 Use `com.avatcado:avatcado-spring-boot-starter:0.1.0` with Spring Boot dependency management. For application tests add `com.avatcado:avatcado-spring-boot-starter-test:0.1.0` in test scope. These are local candidate coordinates until publication is verified. Install the repository once with `mvn clean install`.
 
+For a published release, use the [Avatcado Maven](README.md#repository-setup) repository for the starter and its test helpers. The examples enable it with `-Pavatcado-releases`. Your application can still use Spring Boot dependency management and its existing dependency repositories.
+
 The [Java sample](examples/spring-java) and [Kotlin sample](examples/spring-kotlin) are standalone Spring applications using ordinary constructor or bean injection. Their bundled configuration selects an offline transport. Both recognize a simulated positive answer and defer an outage.
 
 From either sample directory, compile with `mvn compile org.apache.maven.plugins:maven-dependency-plugin:3.10.0:build-classpath -Dmdep.outputFile=target/classpath` and run `java -cp "target/classes:$(cat target/classpath)" example.Application` for Java or `example.ApplicationKt` for Kotlin.

@@ -35,6 +35,28 @@ class GateTest(unittest.TestCase):
                 self.assertIsNone(child.find("{*}url"))
                 self.assertIsNone(child.find("{*}scm"))
 
+    def test_official_repository_matches_the_consumer_examples(self):
+        base = "https://www.avatcado.com/maven"
+        readme = (verification.ROOT / "README.md").read_text()
+        spring = (verification.ROOT / "SPRING_BOOT.md").read_text()
+        self.assertIn("[Avatcado Maven](README.md#repository-setup)", spring)
+        for example in ("java", "spring-java", "spring-kotlin"):
+            raw = (verification.ROOT / "examples" / example / "pom.xml").read_text()
+            project = ET.fromstring(raw)
+            profiles = project.findall("{*}profiles/{*}profile")
+            self.assertEqual(len(profiles), 1)
+            self.assertEqual(profiles[0].findtext("{*}id"), "avatcado-releases")
+            repository, = profiles[0].findall("{*}repositories/{*}repository")
+            self.assertEqual(repository.findtext("{*}url"), base)
+            self.assertEqual(repository.findtext("{*}releases/{*}checksumPolicy"), "fail")
+            self.assertEqual(repository.findtext("{*}snapshots/{*}enabled"), "false")
+            block = raw[raw.index("<repositories>"):raw.index("</repositories>") + len("</repositories>")]
+            self.assertIn(block.replace("\n      ", "\n"), readme)
+        gradle = (verification.ROOT / "examples/java/build.gradle").read_text()
+        self.assertIn("url = uri('" + base + "')", gradle)
+        self.assertEqual(gradle.count("filter { includeGroup 'com.avatcado' }"), 2)
+        self.assertIn('filter { includeGroup("com.avatcado") }', readme)
+
     def test_quickstart_matches_compiled_example(self):
         readme = (verification.ROOT / "README.md").read_text()
         quickstart = (verification.ROOT / "examples/java/src/main/java/example/Quickstart.java").read_text()

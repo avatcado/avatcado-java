@@ -70,4 +70,17 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>avatcado-releases</id>
+      <repositories>
+        <repository>
+          <id>avatcado</id>
+          <url>https://www.avatcado.com/maven</url>
+          <releases><checksumPolicy>fail</checksumPolicy></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
 </project>

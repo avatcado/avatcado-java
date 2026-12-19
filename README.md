@@ -1,5 +1,7 @@
 # Avatcado for Java
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-java/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-java/actions/workflows/ci.yml) ![Java 17+](https://img.shields.io/badge/Java-17%2B-126544) [![MIT](https://img.shields.io/badge/license-MIT-126544)](LICENSE)
 
 Validate VAT, Australian GST and EORI numbers, read VAT rates, submit checks for later delivery and verify signed webhooks. The Java client exposes immutable records, typed failures and cancellable futures. It uses the JDK HTTP client and Jackson Core. Spring Boot support is [a separate starter](SPRING_BOOT.md).

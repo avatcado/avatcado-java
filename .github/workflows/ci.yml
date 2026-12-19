@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix:
         java: ["17", "21", "25"]
         spring: ["3.5.16", "4.1.1"]
@@ -28,6 +28,11 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      # Reuse downloads only across JDKs testing this Spring version in this attempt.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.spring }}
       - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dspring-boot.version=${{ matrix.spring }} clean verify
 
   consumers:

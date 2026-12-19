@@ -18,7 +18,14 @@ class GateTest(unittest.TestCase):
         self.assertIn('java: ["17", "21", "25"]', workflow)
         self.assertIn('spring: ["3.5.16", "4.1.1"]', workflow)
         self.assertIn("fail-fast: false", workflow)
-        self.assertIn("max-parallel: 2", workflow)
+        self.assertIn("max-parallel: 1", workflow)
+        tests, consumers = workflow.split("  consumers:")
+        self.assertIn("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9", tests)
+        self.assertIn("path: ~/.m2/repository", tests)
+        self.assertIn("key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.spring }}", tests)
+        self.assertNotIn("restore-keys", workflow)
+        self.assertNotIn("actions/cache@", consumers)
+        self.assertIn('-Dmaven.repo.local="$PWD/.build/m2"', consumers)
         self.assertEqual(workflow.count("mvn -B -ntp -Dmaven.artifact.threads=1 "), 2)
 
     def test_module_metadata_points_to_the_repository_root(self):

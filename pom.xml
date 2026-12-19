@@ -45,7 +45,7 @@
     <avatcado.core.version>0.1.0</avatcado.core.version>
     <avatcado.java.version>0.1.0</avatcado.java.version>
     <junit.version>6.0.3</junit.version>
-    <spring-boot.version>4.1.1</spring-boot.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
   </properties>
 
   <build>

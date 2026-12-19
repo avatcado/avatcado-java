@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Avatcado Spring Boot starter</title></head>
+<body>
+<h1>Avatcado Spring Boot starter</h1>
+<p>This dependency brings in the Java client, auto-configuration and Jakarta Validation.
+The starter declares no additional Java classes.</p>
+<p>Supply <code>avatcado.api-key</code> from your secret provider. Inject
+<code>com.avatcado.AvatcadoClient</code> through your service constructor.
+Use <code>com.avatcado.spring.AvatcadoClientCustomizer</code> to customize the shared transport.</p>
+<p><code>@VatNumber</code> and <code>@EoriNumber</code> validate local syntax.
+Enable <code>avatcado.remote-validation-enabled</code> only for forms that should contact a registry.
+An unavailable registry raises a validation service failure and requires another check.</p>
+<p>See the <a href="https://github.com/avatcado/avatcado-java">integration guide and sample apps</a>.</p>
+</body>
+</html>

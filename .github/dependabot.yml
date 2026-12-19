@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directories:
+      - /
+      - /examples/java
+      - /examples/spring-java
+      - /examples/spring-kotlin
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /examples/java
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

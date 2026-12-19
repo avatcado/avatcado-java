@@ -1,0 +1,12 @@
+spring:
+  main:
+    banner-mode: "off"
+    web-application-type: none
+
+avatcado:
+  api-key: avat_test_sdk_fixture
+  base-url: http://127.0.0.1:8089
+  timeout: 2s
+  total-timeout: 5s
+  max-retries: 0
+  remote-validation-enabled: true

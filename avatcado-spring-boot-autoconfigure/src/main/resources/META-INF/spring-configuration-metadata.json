@@ -1,0 +1,93 @@
+{
+  "groups": [
+    {
+      "name": "avatcado",
+      "type": "com.avatcado.spring.AvatcadoProperties",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "avatcado.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable Avatcado client auto-configuration.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "avatcado.api-key",
+      "type": "java.lang.String",
+      "description": "Server-side Avatcado API key. Supply this value from a secret provider.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties"
+    },
+    {
+      "name": "avatcado.base-url",
+      "type": "java.net.URI",
+      "description": "Canonical API origin or explicit loopback test gateway.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": "https://api.avatcado.com"
+    },
+    {
+      "name": "avatcado.timeout",
+      "type": "java.time.Duration",
+      "description": "Time budget for one HTTP exchange, including the body.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": "10s"
+    },
+    {
+      "name": "avatcado.total-timeout",
+      "type": "java.time.Duration",
+      "description": "Total budget for all exchanges and retry delays.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": "30s"
+    },
+    {
+      "name": "avatcado.max-retries",
+      "type": "java.lang.Integer",
+      "description": "Maximum extra attempts for safe transient failures, from zero to ten.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": 0
+    },
+    {
+      "name": "avatcado.max-retry-delay",
+      "type": "java.time.Duration",
+      "description": "Skip the retry when its required delay would exceed this duration.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": "5s"
+    },
+    {
+      "name": "avatcado.webhook-secret",
+      "type": "java.lang.String",
+      "description": "Optional server-side webhook signing secret. Enables the verifier bean.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties"
+    },
+    {
+      "name": "avatcado.webhook-tolerance",
+      "type": "java.time.Duration",
+      "description": "Maximum webhook clock skew in either direction, up to five minutes.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": "5m"
+    },
+    {
+      "name": "avatcado.remote-validation-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Allow explicit remote VAT and EORI checks and their corresponding annotations.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "avatcado.metrics-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Record HTTP attempt timers when a Micrometer registry is available.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "avatcado.actuator-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable the local configuration summary endpoint when Actuator is installed.",
+      "sourceType": "com.avatcado.spring.AvatcadoProperties",
+      "defaultValue": false
+    }
+  ]
+}

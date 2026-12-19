@@ -20,13 +20,30 @@ class GateTest(unittest.TestCase):
         self.assertIn("fail-fast: false", workflow)
         self.assertIn("max-parallel: 1", workflow)
         tests, consumers = workflow.split("  consumers:")
-        self.assertIn("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9", tests)
-        self.assertIn("path: ~/.m2/repository", tests)
-        self.assertIn("key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.spring }}", tests)
+        action = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
+        self.assertIn("needs: consumers", tests)
+        self.assertIn("actions/cache/restore@" + action, tests)
+        self.assertIn("actions/cache/save@" + action, consumers)
+        self.assertIn("fail-on-cache-miss: true", tests)
+        self.assertIn("key: maven-${{ github.run_id }}-${{ github.run_attempt }}-", consumers)
+        self.assertIn("key: maven-${{ github.run_id }}-${{ github.run_attempt }}-", tests)
         self.assertNotIn("restore-keys", workflow)
-        self.assertNotIn("actions/cache@", consumers)
-        self.assertIn('-Dmaven.repo.local="$PWD/.build/m2"', consumers)
-        self.assertEqual(workflow.count("mvn -B -ntp -Dmaven.artifact.threads=1 "), 2)
+        self.assertIn("needs.consumers.outputs.dependencies", tests)
+        self.assertIn('! -path "./com/avatcado/*"', consumers)
+        self.assertIn('-name "*.jar" -o -name "*.pom"', consumers)
+        self.assertEqual(consumers.count('-Dmaven.repo.local="$PWD/.build/m2"'), 2)
+        self.assertLess(consumers.index("-Dspring-boot.version=3.5.16 clean verify"),
+                        consumers.index("-Pdistribution clean install"))
+        self.assertLess(tests.index("sha256sum"), tests.index("tar -xf"))
+        self.assertIn("mvn -o -B -ntp", tests)
+        self.assertIn("-Dspring-boot.version=${{ matrix.spring }} clean verify", tests)
+        self.assertEqual(workflow.count("-Dmaven.artifact.threads=1"), 3)
+
+    def test_dependabot_can_reach_the_public_repository_without_credentials(self):
+        config = (verification.ROOT / ".github/dependabot.yml").read_text()
+        self.assertIn("type: maven-repository\n    url: https://www.avatcado.com/maven", config)
+        self.assertEqual(config.count("registries: [avatcado-maven]"), 2)
+        self.assertNotRegex(config, r"(password|token|username|ignore|replaces-base):")
 
     def test_module_metadata_points_to_the_repository_root(self):
         project = ET.parse(verification.ROOT / "pom.xml").getroot()

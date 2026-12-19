@@ -12,6 +12,7 @@ permissions:
 jobs:
   test:
     name: Java ${{ matrix.java }} and Spring ${{ matrix.spring }}
+    needs: consumers
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -28,17 +29,31 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      # Reuse downloads only across JDKs testing this Spring version in this attempt.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: restore
         with:
-          path: ~/.m2/repository
-          key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.spring }}
-      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dspring-boot.version=${{ matrix.spring }} clean verify
+          path: ${{ runner.temp }}/dependencies.tar
+          key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.consumers.outputs.dependencies }}
+          fail-on-cache-miss: true
+      - name: Verify the dependency cache and build offline
+        shell: bash
+        env:
+          HIT: ${{ steps.restore.outputs.cache-hit }}
+          DIGEST: ${{ needs.consumers.outputs.dependencies }}
+        run: |
+          set -euo pipefail
+          [[ "$HIT" == true && "$DIGEST" =~ ^[0-9a-f]{64}$ ]] || exit 1
+          [[ "$(sha256sum < "$RUNNER_TEMP/dependencies.tar" | cut -d' ' -f1)" == "$DIGEST" ]] || exit 1
+          mkdir "$RUNNER_TEMP/maven"
+          tar -xf "$RUNNER_TEMP/dependencies.tar" -C "$RUNNER_TEMP/maven"
+          mvn -o -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$RUNNER_TEMP/maven" -Dspring-boot.version=${{ matrix.spring }} clean verify
 
   consumers:
     name: Verify package
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      dependencies: ${{ steps.dependencies.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -51,9 +66,24 @@ jobs:
         with:
           gradle-version: "9.3.1"
           cache-disabled: true
-      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Pdistribution -Dmaven.repo.local="$PWD/.build/m2" clean install
+      # Resolve both lines serially. Build the distributable on the default Spring version last.
+      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$PWD/.build/m2" -Dspring-boot.version=3.5.16 clean verify
+      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$PWD/.build/m2" -Pdistribution clean install
       - run: python3 scripts/test-gates.py
       - run: python3 scripts/verify-consumers.py --out "$RUNNER_TEMP/dist"
+      - name: Collect only third-party Maven dependencies
+        id: dependencies
+        working-directory: .build/m2
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -type f \( -name "*.jar" -o -name "*.pom" \) ! -path "./com/avatcado/*" -print0 |
+            tar -cf "$RUNNER_TEMP/dependencies.tar" --null -T -
+          echo "digest=$(sha256sum < "$RUNNER_TEMP/dependencies.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/dependencies.tar
+          key: maven-${{ github.run_id }}-${{ github.run_attempt }}-${{ steps.dependencies.outputs.digest }}
       - name: Identify the verified maven distribution
         id: maven
         shell: bash

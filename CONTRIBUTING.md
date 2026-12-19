@@ -18,6 +18,8 @@ The distribution profile builds sources and documentation. Browse `avatcado-java
 
 Run `mvn -Dspring-boot.version=3.5.16 clean verify` for the older supported Spring line. Run the distribution build again before verification so that all archives and test evidence belong to one candidate.
 
+CI resolves both Spring versions in `Verify package`. Every matrix job checks the SHA-256 of that attempt's third-party JARs and POMs before running `mvn -o clean verify` in a clean checkout. After a [Maven Central rate limit](https://central.sonatype.org/faq/429-error/), wait for access to return and rerun the full workflow. A partial rerun cannot reuse a previous attempt's cache.
+
 ## Contract tests
 
 The versioned [fixture](tests/fixtures/contract-v1.json) contains synthetic API calls and signed events. Update it from the reviewed API contract and check the matching Java adapter whenever the API evolves. Avoid real identifiers, keys and receiver addresses in tests and issue reports.

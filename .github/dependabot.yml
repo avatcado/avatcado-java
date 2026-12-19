@@ -1,6 +1,11 @@
 version: 2
+registries:
+  avatcado-maven:
+    type: maven-repository
+    url: https://www.avatcado.com/maven
 updates:
   - package-ecosystem: maven
+    registries: [avatcado-maven]
     directories:
       - /
       - /examples/java
@@ -9,6 +14,7 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: gradle
+    registries: [avatcado-maven]
     directory: /examples/java
     schedule:
       interval: weekly

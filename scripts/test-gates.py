@@ -13,6 +13,14 @@ spec.loader.exec_module(verification)
 
 
 class GateTest(unittest.TestCase):
+    def test_dependency_fanout_is_bounded_across_the_complete_matrix(self):
+        workflow = (verification.ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn('java: ["17", "21", "25"]', workflow)
+        self.assertIn('spring: ["3.5.16", "4.1.1"]', workflow)
+        self.assertIn("fail-fast: false", workflow)
+        self.assertIn("max-parallel: 2", workflow)
+        self.assertEqual(workflow.count("mvn -B -ntp -Dmaven.artifact.threads=1 "), 2)
+
     def test_module_metadata_points_to_the_repository_root(self):
         project = ET.parse(verification.ROOT / "pom.xml").getroot()
         url = "https://github.com/avatcado/avatcado-java"

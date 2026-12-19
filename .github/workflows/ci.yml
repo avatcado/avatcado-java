@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         java: ["17", "21", "25"]
         spring: ["3.5.16", "4.1.1"]
@@ -27,7 +28,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-      - run: mvn -B -ntp -Dspring-boot.version=${{ matrix.spring }} clean verify
+      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dspring-boot.version=${{ matrix.spring }} clean verify
 
   consumers:
     name: Verify package
@@ -45,7 +46,7 @@ jobs:
         with:
           gradle-version: "9.3.1"
           cache-disabled: true
-      - run: mvn -B -ntp -Pdistribution -Dmaven.repo.local="$PWD/.build/m2" clean install
+      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Pdistribution -Dmaven.repo.local="$PWD/.build/m2" clean install
       - run: python3 scripts/test-gates.py
       - run: python3 scripts/verify-consumers.py --out "$RUNNER_TEMP/dist"
       - name: Identify the verified maven distribution

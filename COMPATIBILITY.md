@@ -1,6 +1,6 @@
 # Compatibility and versioning
 
-| Component | Candidate | Runtime | Local evidence |
+| Component | Version | Runtime | Local evidence |
 | --- | --- | --- | --- |
 | `avatcado-jvm-core` | 0.1.0 | Java 17+ | JDK 17, 21 and 25, Java 17 bytecode, Jackson Core 2.21.5 |
 | `avatcado-java` | 0.1.0 | Java 17+, JVM core 0.1.0 | Maven 3.9.16 and Gradle 9.3.1 consumers |
@@ -9,7 +9,7 @@
 
 The plain Java artifact uses the JDK HTTP client and the separately versioned JVM core. The core is shared infrastructure for JVM clients. Each language owns its high-level types. Only a client version actually tested against a core candidate is eligible for promotion. Test all supported clients before releasing a new core version.
 
-This is the initial candidate. A previous published Java artifact has not been verified. A release must have independent registry and protected integration evidence. A successful local build establishes compatibility only for the tested artifacts.
+The first published Java artifact establishes the compatibility baseline. A release must have independent registry and protected integration evidence. A successful local build establishes compatibility only for the tested artifacts.
 
 ## Updating an earlier local candidate
 

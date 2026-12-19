@@ -10,7 +10,7 @@ Validate VAT, Australian GST and EORI numbers, read VAT rates, submit checks for
 
 ## Try a check offline
 
-This repository contains the **0.1.0 release candidate**. Registry publication has not been verified. Install the local candidate from this checkout with JDK 17 or newer and Maven 3.9.
+Use JDK 17 or newer and Maven 3.9. From this checkout, install the modules locally and run the sample without an API key.
 
 ```sh
 mvn clean install
@@ -21,7 +21,9 @@ java -cp "target/classes:$(cat target/classpath)" example.Checkout
 
 The [checkout example](examples/java/src/main/java/example/Checkout.java) runs four synthetic German VAT checks. The first two print `SIMULATED_REGISTERED` and `SIMULATED_UNREGISTERED`. Neither can establish a customer's registration. Run `example.Checkout malformed` to see when to ask for a correction or `example.Checkout outage` to see when to defer a decision.
 
-Once the package is published, configure [Avatcado Maven](#repository-setup) and add one dependency to your POM.
+## Add the client to your application
+
+Configure [Avatcado Maven](#repository-setup) and add one dependency to your POM.
 
 ```xml
 <dependency>
@@ -31,7 +33,7 @@ Once the package is published, configure [Avatcado Maven](#repository-setup) and
 </dependency>
 ```
 
-For Gradle, use `implementation("com.avatcado:avatcado-java:0.1.0")`. Use `mavenLocal()` for a local Maven installation. The [Gradle sample](examples/java/build.gradle) shows a build that isolates the candidate repository.
+For Gradle, use `implementation("com.avatcado:avatcado-java:0.1.0")`. Use `mavenLocal()` for a local Maven installation. The [Gradle sample](examples/java/build.gradle) shows a build that isolates the local package repository.
 
 This [complete example](examples/java/src/main/java/example/Quickstart.java) prints `true` without making any network request.
 
@@ -68,7 +70,7 @@ For a published release, add this block directly under `<project>` in your appli
 </repositories>
 ```
 
-The Java and Spring examples opt in to this repository with `mvn -Pavatcado-releases compile`. Leave the profile off when testing the local candidate.
+The Java and Spring examples opt in to this repository with `mvn -Pavatcado-releases compile`. Leave the profile off when testing a local build.
 
 For Gradle Kotlin DSL, restrict this repository to the Avatcado group. Gradle can then resolve the JVM core transitively from the same source.
 

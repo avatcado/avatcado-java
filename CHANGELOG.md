@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 - Added the Java client for VAT, GST, EORI, rates, direct and queued batches and webhook management.
 - Added a separately versioned JVM core for authentication, HTTP transport, deadline enforcement, retry safety, tracing and raw webhook verification.
 - Added the Spring Boot starter, optional Actuator and Micrometer support, local syntax constraints, explicit remote validation and a test annotation.

@@ -31,13 +31,15 @@ class GateTest(unittest.TestCase):
         self.assertIn("needs.consumers.outputs.dependencies", tests)
         self.assertIn('! -path "./com/avatcado/*"', consumers)
         self.assertIn('-name "*.jar" -o -name "*.pom"', consumers)
-        self.assertEqual(consumers.count('-Dmaven.repo.local="$PWD/.build/m2"'), 2)
+        self.assertEqual(consumers.count('-Dmaven.repo.local="$PWD/.build/m2"'), 3)
         self.assertLess(consumers.index("-Dspring-boot.version=3.5.16 clean verify"),
+                        consumers.index("-Pdistribution clean install"))
+        self.assertLess(consumers.index("-Dspring-boot.version=4.1.1 clean verify"),
                         consumers.index("-Pdistribution clean install"))
         self.assertLess(tests.index("sha256sum"), tests.index("tar -xf"))
         self.assertIn("mvn -o -B -ntp", tests)
         self.assertIn("-Dspring-boot.version=${{ matrix.spring }} clean verify", tests)
-        self.assertEqual(workflow.count("-Dmaven.artifact.threads=1"), 3)
+        self.assertEqual(workflow.count("-Dmaven.artifact.threads=1"), 4)
 
     def test_dependabot_can_reach_the_public_repository_without_credentials(self):
         config = (verification.ROOT / ".github/dependabot.yml").read_text()

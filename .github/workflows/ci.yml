@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: sdk-ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
+
 permissions:
   contents: read
 
@@ -25,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
@@ -58,16 +62,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           gradle-version: "9.3.1"
           cache-disabled: true
-      # Resolve both lines serially. Build the distributable on the default Spring version last.
+      # Warm both compatibility lines serially. Build the distributable on the default Spring version last.
       - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$PWD/.build/m2" -Dspring-boot.version=3.5.16 clean verify
+      - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$PWD/.build/m2" -Dspring-boot.version=4.1.1 clean verify
       - run: mvn -B -ntp -Dmaven.artifact.threads=1 -Dmaven.repo.local="$PWD/.build/m2" -Pdistribution clean install
       - run: python3 scripts/test-gates.py
       - run: python3 scripts/verify-consumers.py --out "$RUNNER_TEMP/dist"

@@ -45,7 +45,7 @@
     <avatcado.core.version>0.1.0</avatcado.core.version>
     <avatcado.java.version>0.1.0</avatcado.java.version>
     <junit.version>6.0.3</junit.version>
-    <spring-boot.version>4.2.0</spring-boot.version>
+    <spring-boot.version>4.2.1</spring-boot.version>
   </properties>
 
   <build>
@@ -104,7 +104,7 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-source-plugin</artifactId>
-          <version>3.4.0</version>
+          <version>3.5.0</version>
         </plugin>
       </plugins>
     </pluginManagement>

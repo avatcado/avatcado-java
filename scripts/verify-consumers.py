@@ -93,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true", help="Resolve all build dependencies from local caches")
     parser.add_argument("--repo", type=Path, default=ROOT / ".build/m2")
-    parser.add_argument("--spring-boot", default="4.2.0")
+    parser.add_argument("--spring-boot", default="4.2.1")
     parser.add_argument("--out", type=Path, help="Save a deterministic candidate ZIP after the checks pass")
     options = parser.parse_args()
     options.repo = options.repo.resolve()
